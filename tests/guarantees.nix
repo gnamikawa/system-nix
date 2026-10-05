@@ -160,6 +160,13 @@ in
           # rail and the power verbs rest near-invisible until the pointer
           # approaches them, so they are not something OCR can be asked for.
           machine.wait_for_text(r"\d\d:\d\d")
+          # The greeter's compositor config has to be Lua. Hyprland 0.56 loads
+          # a `.conf` but draws an error overlay over the login screen saying
+          # the format is removed in 0.57; this is the line it logs when it
+          # takes that path (greeter.nix sends its output to this tag).
+          machine.fail(
+              "journalctl -b -t greeter-compositor | grep -q 'Config is NOT lua'"
+          )
 
       with subtest("login: a wrong password is refused, not mistaken for a login"):
           # The screen used to read a refusal as a login: AstalGreet's login()

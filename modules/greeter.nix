@@ -38,9 +38,14 @@ let
   # directly, tagged from its own program name, so the screen's lines arrive
   # under `gjs` rather than `greeter`. Grep the journal for the message, never
   # for this tag.
+  #
+  # The dispatcher is spelled as Lua because the compositor's config is Lua
+  # (greeterConf below): a Lua-configured Hyprland takes `hyprctl dispatch` as
+  # a Lua expression, and the old bare `exit` would leave the compositor
+  # running with nothing on it and greetd waiting on it forever.
   session = pkgs.writeShellScript "greeter-session" ''
     ${config.systemd.package}/bin/systemd-cat --identifier=greeter ${lib.getExe greeterPackage}
-    ${hyprland}/bin/hyprctl dispatch exit
+    ${hyprland}/bin/hyprctl dispatch 'hl.dsp.exit()'
   '';
 
   # The greeter's warm surface has to land on the primary display, but this
@@ -52,7 +57,7 @@ let
   # puts the screen where it should be.
   primaryRule = lib.optionalString (
     config.hardware.primaryMonitor != null
-  ) "monitor = ${config.hardware.primaryMonitor}, preferred, 0x0, 1\n";
+  ) ''hl.monitor({ output = "${config.hardware.primaryMonitor}", mode = "preferred", position = "0x0", scale = 1 })'';
 
   # Cursor theme for the greeter's compositor. dotfiles-nix's user session
   # picks Adwaita at 24 via home-manager (theme.nix), but the greeter user
@@ -62,31 +67,39 @@ let
   # here matches what the user's compositor uses; environment.systemPackages
   # below puts the theme where XCURSOR_PATH can find it.
   cursorEnv = ''
-    env = XCURSOR_THEME,Adwaita
-    env = XCURSOR_SIZE,24
+    hl.env("XCURSOR_THEME", "Adwaita")
+    hl.env("XCURSOR_SIZE", "24")
   '';
 
   # A compositor with one client, no wallpaper, and nothing to configure
-  # beyond the shared hardware slice. Note for anything added here: `#`
-  # opens a comment in a Hyprland config even inside an exec argument, so
-  # a hex colour has to be written `##`.
+  # beyond the shared hardware slice.
+  #
+  # Lua, and named `.lua`, on purpose: Hyprland picks its config parser from
+  # the file's extension, and 0.56 answers a `.conf` with an error overlay
+  # announcing that the format goes away in 0.57 — a banner across the login
+  # screen today and no login screen at all after that update. The user
+  # session's config is already Lua (dotfiles-nix, assets/home/.config/hypr).
   greeterConfText = ''
-    monitor = , preferred, auto, 1
+    hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
     ${primaryRule}
     ${cursorEnv}
-    animations {
-      enabled = false
-    }
+    hl.config({
+      animations = {
+        enabled = false,
+      },
 
-    misc {
-      disable_hyprland_logo = true
-      disable_splash_rendering = true
-      force_default_wallpaper = 0
-    }
+      misc = {
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        force_default_wallpaper = 0,
+      },
+    })
 
-    exec-once = ${session}
+    hl.on("hyprland.start", function()
+      hl.exec_cmd("${session}")
+    end)
   '';
-  greeterConf = pkgs.writeText "greeter-hyprland.conf" greeterConfText;
+  greeterConf = pkgs.writeText "greeter-hyprland.lua" greeterConfText;
 in
 {
   # Cursor theme referenced by cursorEnv above. Landed in the system profile
