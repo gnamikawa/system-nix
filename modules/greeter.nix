@@ -55,9 +55,27 @@ let
   # primary as "monitor at (0,0)" (common/monitors.ts's findPrimaryMonitor,
   # shared with the session lock), so making that contract hold here is what
   # puts the screen where it should be.
-  primaryRule = lib.optionalString (
-    config.hardware.primaryMonitor != null
-  ) ''hl.monitor({ output = "${config.hardware.primaryMonitor}", mode = "preferred", position = "0x0", scale = 1 })'';
+  #
+  # Each output also runs at the mode the session will ask for
+  # (hardware.monitorModes). The session's compositor starts the moment this
+  # one exits, and an output that has to change mode between the two goes
+  # blank while the panel re-syncs — the one part of the handover that the
+  # fade to black on this side cannot hide.
+  monitorRule =
+    output: position:
+    ''hl.monitor({ output = "${output}", mode = "${
+      config.hardware.monitorModes.${output} or "preferred"
+    }", position = "${position}", scale = 1 })'';
+
+  primary = config.hardware.primaryMonitor;
+
+  primaryRule = lib.optionalString (primary != null) (monitorRule primary "0x0");
+
+  modeRules =
+    builtins.attrNames config.hardware.monitorModes
+    |> builtins.filter (output: output != primary)
+    |> map (output: monitorRule output "auto")
+    |> lib.concatStringsSep "\n";
 
   # Cursor theme for the greeter's compositor. dotfiles-nix's user session
   # picks Adwaita at 24 via home-manager (theme.nix), but the greeter user
@@ -81,6 +99,7 @@ let
   # session's config is already Lua (dotfiles-nix, assets/home/.config/hypr).
   greeterConfText = ''
     hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+    ${modeRules}
     ${primaryRule}
     ${cursorEnv}
     hl.config({
@@ -92,6 +111,12 @@ let
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         force_default_wallpaper = 0,
+        -- Pure black, not the default 0x111111: the screen covers only the
+        -- primary output, so this is what every other output shows — and
+        -- what the primary shows once the screen has faded out on login.
+        -- The VT and the session's first frames are black too, so the
+        -- handover lands black-to-black on every output.
+        background_color = 0xff000000,
       },
     })
 

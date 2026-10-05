@@ -85,5 +85,15 @@ in
     # (modules/greeter.nix) to pin its warm surface here instead of whichever
     # connector Hyprland's auto-placement would put at (0,0).
     primaryMonitor = "desc:Viewteck Co. Ltd. GFV22CB";
+    # The modes the session runs these at (dotfiles-nix,
+    # hosts/GEN-DPC/hyprland-outputs.nix), so the greeter's compositor leaves
+    # every panel in the mode the session is about to ask for. The Viotek
+    # and the Cintiq run above 60Hz in the session, which `preferred` is not
+    # guaranteed to pick — a mismatch re-syncs the panel on every login.
+    monitorModes = {
+      "desc:I-O Data Device Inc EX-LDGCQ241D GH30106986BW" = "2560x1440@59.95";
+      "desc:Wacom Tech Cintiq Pro 22 4DQ01C1000153" = "3840x2160@120";
+      "desc:Viewteck Co. Ltd. GFV22CB" = "1920x1080@144.00";
+    };
   };
 }
