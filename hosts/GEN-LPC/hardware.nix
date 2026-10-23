@@ -11,13 +11,13 @@
   ];
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
-  boot.hibernation.devUUID = "664ef959-7503-45fa-bfe0-64efe81293cf";
-  boot.hibernation.resumeOffset = "14514176";
+  boot.hibernation.devUUID = "1177be6d-1c50-4219-b757-3db3de0fdae1";
+  boot.hibernation.resumeOffset = "9498624";
   boot.hibernation.swapSize = 8 * 2;
 
   boot.initrd.availableKernelModules = [
     "xhci_pci"
-    "nvme"
+    "ahci"
     "rtsx_pci_sdmmc"
   ];
   boot.initrd.kernelModules = [ ];
@@ -25,7 +25,7 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" = {
-    device = "/dev/disk/by-uuid/664ef959-7503-45fa-bfe0-64efe81293cf";
+    device = "/dev/disk/by-uuid/1177be6d-1c50-4219-b757-3db3de0fdae1";
     fsType = "ext4";
   };
 
