@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     dotfiles-nix = {
-      url = "github:gnamikawa/dotfiles-nix/2844c47b685ed7e710b4019fe8e073cc7d1b013b";
+      url = "github:gnamikawa/dotfiles-nix/31049fb05bfefed1830eb269feb8475636aa52da";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
