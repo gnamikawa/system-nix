@@ -109,6 +109,23 @@
         "type": "github"
       }
     },
+    "gpu-unlock": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793042274,
+        "narHash": "sha256-6FbsBw20/+MRP676qur+C4glwrKmqlNi3xwAzB82zoA=",
+        "owner": "Zagitta",
+        "repo": "gpu-unlock",
+        "rev": "6081407b312aa3139a2bed62bdda354f4ffddc1d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Zagitta",
+        "repo": "gpu-unlock",
+        "rev": "6081407b312aa3139a2bed62bdda354f4ffddc1d",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -213,6 +230,7 @@
     "root": {
       "inputs": {
         "dotfiles-nix": "dotfiles-nix",
+        "gpu-unlock": "gpu-unlock",
         "home-manager": "home-manager_2",
         "nixpkgs": "nixpkgs"
       }

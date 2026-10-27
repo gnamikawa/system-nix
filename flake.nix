@@ -11,6 +11,11 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Not a flake: only its source is used, built in hosts/GEN-DPC/gpu-unlock.nix.
+    gpu-unlock = {
+      url = "github:Zagitta/gpu-unlock/6081407b312aa3139a2bed62bdda354f4ffddc1d";
+      flake = false;
+    };
   };
 
   outputs =
@@ -19,6 +24,7 @@
       nixpkgs,
       home-manager,
       dotfiles-nix,
+      gpu-unlock,
     }:
     let
       system = "x86_64-linux";
@@ -37,7 +43,11 @@
       # import the same lists so the system under test cannot drift from the
       # real configuration (docs/adr/0001).
       hostModules = {
-        "GEN-DPC" = sharedModules ++ [ ./hosts/GEN-DPC ];
+        "GEN-DPC" = sharedModules ++ [
+          ./hosts/GEN-DPC
+          # Rides in the module list for the same reason as greeterPackage.
+          { _module.args.gpuUnlockSrc = gpu-unlock; }
+        ];
         "GEN-LPC" = sharedModules ++ [ ./hosts/GEN-LPC ];
       };
     in

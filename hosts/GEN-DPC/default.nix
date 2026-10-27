@@ -6,6 +6,7 @@
     ./wacom.nix
     ./steam.nix
     ./ollama.nix
+    ./gpu-unlock.nix
   ];
 
   networking.hostName = "GEN-DPC";
