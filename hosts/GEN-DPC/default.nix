@@ -26,5 +26,8 @@
 
   boot.loader.grub.device = "nodev";
   boot.loader.grub.efiSupport = true;
+  # gpu-unlock.nix puts NVIDIA's GSP firmware in the initrd (~118 MB each), and
+  # GRUB copies one per kept generation into the 1.9 GB /boot.
+  boot.loader.grub.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
 }
