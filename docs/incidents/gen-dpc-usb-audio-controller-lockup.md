@@ -7,8 +7,8 @@ boot. Firefox then stalls YouTube playback while it waits for its audio stream
 to initialize. Unplugging the interface, disconnecting the StreamCam, and
 trying another port may not recover it.
 
-This failure was first diagnosed on 2026-08-14 and recurred on 2026-08-21 with
-the identical PipeWire signature. See "Recurrences" below.
+This failure was first diagnosed on 2026-08-14. It recurred on 2026-08-21 and
+on 2026-11-14 with the identical PipeWire signature. See "Recurrences" below.
 
 ## Recurrences
 
@@ -16,6 +16,17 @@ the identical PipeWire signature. See "Recurrences" below.
 | --- | --- | --- | --- |
 | 2026-08-14 diagnosis, 2026-08-15 recovery | `usb 1-3.2` (chipset, behind failed Cintiq hub) | double: stale `card0` at `1-3.2` + live `card3` at `usb 3-4` after cable move | `snd-usb-audio` unbind of the stale `1-3.2:1.0` interface |
 | 2026-08-21 ~05:17 JST | `usb 1-4.2` (chipset, different port; no cable move performed) | single: only one registration wedged on the chipset bus | chipset xHCI rebind of `0000:02:00.0` |
+| 2026-11-14 14:13 JST, 41 hours after boot | `usb 1-3.2` (chipset, behind the Cintiq hub) | single: one registration wedged in place, no cable move | chipset xHCI rebind of `0000:02:00.0` |
+
+The 2026-11-14 recurrence took out three devices on the chipset controller in
+order: the Cintiq SuperSpeed hub at `usb 2-3` (14:13, the kernel's own port
+power cycle failed), the UMC202HD at `usb 1-3.2` (14:25), and Bluetooth at
+root port `usb 1-5` (14:26). Devices on the CPU controller kept working. The
+rebind brought every device back on its original port with no cable touched,
+and a one-second test stream then played through the UMC202HD with no new
+kernel errors. A port power cycle not recovering what a driver rebind does
+recover places the stuck state in the controller, not in the hub or the audio
+interface. BIOS was still F51.
 
 The 2026-08-21 recurrence did not require the Cintiq hub to have failed first;
 the chipset xHCI wedged with the UMC202HD on a different port and no
@@ -58,6 +69,14 @@ The kernel recorded the following progression:
 5. Moving the UMC202HD to another chipset-controller port produced descriptor
    timeouts. Moving it to a blue rear port enumerated it immediately as
    `usb 3-4` on `0000:0a:00.3`.
+
+On 2026-11-14 the same eight buffer-overrun events for slot 4, endpoint 4
+appeared twice: 40 seconds after boot, and again two seconds after the first
+audio stream was started on the UMC202HD following the controller rebind.
+Later stream starts did not repeat them. The events therefore belong to the
+first UMC202HD stream start after enumeration. No other boot between
+2026-10-05 and 2026-11-14 logged them, and no other boot in that period
+wedged, so they are a usable early warning, though not a proven cause.
 
 The successful enumeration on the independent controller proves that the
 UMC202HD and its cable were functional. Multiple failed root ports localize
@@ -153,6 +172,25 @@ UMC202HD on a different chipset port than the first occurrence. This
 strengthens the chipset/AGESA hypothesis: the wedge is reproducing on the
 same controller without needing the specific 2026-08-14 topology to
 reappear. The BIOS update remains the outstanding prevention action.
+
+As of the 2026-11-14 recurrence the BIOS is still F51, so the firmware
+hypothesis remains untested. A second prevention action is available without
+a firmware change: plug the UMC202HD into one of the four blue rear ports, so
+it sits on the CPU controller. That controller kept working through every
+recorded lockup, so audio would survive a chipset lockup there. The Cintiq
+hub, StreamCam, and Bluetooth would still be lost until a rebind.
+
+To check whether audio really plays, start a short stream and confirm that
+the sink clock advances and the kernel logs no new timeouts:
+
+```console
+$ pw-cat -v --playback --raw --sample-count 48000 /dev/zero
+$ journalctl -k --since '-1min' --grep 'cannot (get|set) freq'
+```
+
+A healthy run prints a `stream time` line with non-zero `ticks` and the
+journal query returns nothing. `pw-cat` exits 1 on this input either way, so
+its exit status is not the signal.
 
 ## References
 
