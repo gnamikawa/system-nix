@@ -202,6 +202,36 @@ A healthy run prints a `stream time` line with non-zero `ticks` and the
 journal query returns nothing. `pw-cat` exits 1 on this input either way, so
 its exit status is not the signal.
 
+## Comparison with Windows on the same machine
+
+The Windows installation on `nvme1n1p3` was read on 2026-11-14 from a
+read-only mount. Its logs cover 2026-02-13 to 2026-11-12.
+
+- Windows drives both controllers with its inbox `USBXHCI` driver and the
+  UMC202HD with Behringer's own driver (`umc_audio.sys`), not the generic
+  USB audio driver.
+- The registry maps root hub `5&4087d53` to the chipset controller
+  (`DEV_43D5`) and root hub `5&23f8e3f5` to the CPU controller (`DEV_149C`).
+- Windows' device configuration log shows the Cintiq hub and the UMC202HD on
+  the CPU controller from 2025-03-15 until at least 2026-03. The Cintiq hub
+  first appears on the chipset controller on 2026-08-08, with the UMC202HD
+  behind it, and on a second chipset port on 2026-08-16. Those two ports
+  match Linux's `usb 1-3` and `usb 1-4`.
+- The first Linux lockup was diagnosed on 2026-08-14, six days after that
+  move. No lockup is recorded before it.
+- Since 2026-08-08 Windows has run 250 hours over 50 boots in this layout,
+  eight of them longer than 12 hours and the longest 26 hours. Its System log
+  holds no USB controller or hub errors in that time. That log does not
+  necessarily record a controller that was reset and recovered, so this shows
+  no lasting failure, not that the controller never stalled.
+
+The lockups therefore began when the Cintiq hub and UMC202HD moved onto the
+chipset controller, on a BIOS that had not changed. This makes the port
+layout the best-supported cause and weakens the case that the old BIOS alone
+is responsible. Why Windows has not shown the failure in 250 hours on the
+same layout is still open: its different audio driver, its own controller
+recovery, and its shorter time in this layout are all possible.
+
 ## References
 
 - [AMD: Updated AGESA Coming for Intermittent USB Connectivity](https://community.amd.com/t5/adrenalin-release-notes/updated-agesa-coming-for-intermittent-usb-connectivity/ta-p/456762)
