@@ -180,6 +180,16 @@ it sits on the CPU controller. That controller kept working through every
 recorded lockup, so audio would survive a chipset lockup there. The Cintiq
 hub, StreamCam, and Bluetooth would still be lost until a rebind.
 
+On 2026-11-14 at 15:43 JST the Cintiq hub's cable was moved from the chipset
+port to a CPU-controller port. The hub now enumerates as `usb 3-4`, with the
+StreamCam at `usb 3-4.1`, the UMC202HD at `usb 3-4.2`, and the tablet at
+`usb 3-4.3`. Bluetooth is the only device left on the chipset controller. The
+first audio stream after this move played cleanly and logged no
+buffer-overrun events, unlike both first streams on the chipset controller
+that day. The hub connected at USB 2 speed only: nothing appeared on bus 4,
+so the StreamCam runs at 480 Mbit/s where it had 5 Gbit/s before. Whether the
+lockups stop with this layout is not yet known.
+
 To check whether audio really plays, start a short stream and confirm that
 the sink clock advances and the kernel logs no new timeouts:
 
