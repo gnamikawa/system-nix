@@ -19,6 +19,18 @@
     mountOnMedia = true;
   };
 
+  # Internal drives need admin authentication to mount by default, so the
+  # login-time automount (udiskie, in dotfiles-nix) would stop at a password
+  # prompt. Like Ubuntu's desktop policy, let an admin at the seat mount them.
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.udisks2.filesystem-mount-system" &&
+          subject.local && subject.active && subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
+
   programs.thunar = {
     enable = true;
     plugins = with pkgs; [
