@@ -1,6 +1,7 @@
 # Japanese input guarantee for one host: text typed through fcitx5 and Mozc
-# reaches Blender, both in a text object's edit mode and in Blender's own text
-# fields, and deleting what is still being composed leaves nothing behind.
+# reaches Blender, in a text object's edit mode, in Blender's own text fields
+# and in an add-on's modal operator, and deleting what is still being composed
+# leaves nothing behind.
 host:
 {
   hostModules,
@@ -207,6 +208,21 @@ in
               machine.send_key("tab")
               wait_for_blender_state("mode", "OBJECT")
               wait_for_exactly_the_commits("text", events_before)
+
+          with subtest("add-on operator: a Python modal operator receives exactly what Mozc commits"):
+              as_genzo("touch /tmp/blender-probe-start-operator")
+              wait_for_blender_state("operator_running", True)
+              turn_mozc_on()
+              events_before = len(input_method_events())
+              machine.send_chars("nihongo")
+              machine.send_key("spc")
+              machine.sleep(1)
+              machine.screenshot("add_on_operator_composing")
+              machine.send_key("ret")
+              machine.sleep(1)
+              wait_for_exactly_the_commits("operator_text", events_before)
+              machine.send_key("esc")
+              wait_for_blender_state("operator_running", False)
       finally:
           print(machine.execute("cat /tmp/blender-text-input.log")[1])
     '';

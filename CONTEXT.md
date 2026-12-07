@@ -40,7 +40,8 @@ direnv mechanism in a fixture project, not synthetic PATH edits), plain
 shell resolves, sudo resolves), each host exposes its selected session-lock
 command while retaining only the lock implementations assigned to that host,
 Japanese typed through fcitx5 and Mozc **reaches Blender** — in its text
-fields and in a text object's edit mode — exactly once, and deleting a whole
+fields, in a text object's edit mode and in an add-on's modal operator that
+turns the input method on — exactly once, and deleting a whole
 composition leaves nothing behind (proven with the user's own input-method
 keybinding and real keystrokes, not by injecting text),
 and systemd is healthy
